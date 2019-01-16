@@ -29,7 +29,7 @@ throw new BusinessException(sqle);
 ///close any streams or connections or any resources that you might have accessed.
 }
 
-* All custom exceptions should extend BaseException and it should be caught and handled in controller based on error code.
+* All custom exceptions should extend BaseApplicationException and it should be caught and handled in controller based on error code.
 
 * There must be mapping of error codes with business exception being thrown by business layer. Don't through object of "Exception" class from any layer.
 
@@ -109,21 +109,14 @@ Depend upon Abstractions- but not on concretions. This means that each module sh
 
 ### Data Access / BO
 * For any new development, we should use Spring Data instead of DAO (with Hibernate) to define repository and access the data
-* Domain classes and hbm files should be common for both portal and oasys. These should be part of OAServices.
-* Entity object should not be passed beyond BO layer. These should be transformed into DTO before returning to Facade layer.
+* Entity object should not be passed beyond Service layer. These should be transformed into DTO before returning Controller layer.
 * Domain Relationship should be used wherever applicable.
-* There should be DAO specific to entity. One DAO shouldn’t have reference to other DAOs. For new implementation use spring DAO where one repository should deal with one entity.
-Return type of method will decide which DAO class to have the method. For e.g. below method should be in CategoryDAOImpl as the return type is 'Category' list.
-public List<Category> getAllCategory() throws PlanException;
-* A BO class can refer to multiple DAO to get the information for multiple entities.
-* A BO or facade can refer multiple BOs depending on business scenario.
-* If business logic need to be completed in a single transaction only then a BO can refer another BO but if it is read only data then Façade can have multiple BO references.
-* Transaction management should be done at BO layer.
+* There should be Repository specific to each entity. One Repository shouldn’t have reference to other Repository.
+* A Service class can refer to multiple Repositories to get the information for multiple entities depending on business scenario.
+* If business logic need to be completed in a single transaction only then a Service can refer another Service but if it is read only data then Service can have multiple Service references.
+* Transaction management should be done at Service layer.
 * While writing queries, always use bind variables. Without bind variable, queries can't be cached and hence lead to performance and security issues.
-
-* Don't mix bean configuration via xml and annotation. Use xml based bean mapping and dependency injection. Don't use @autowired annotation as it’s hard to find dependency using autowire attribute of bean, if there are lot of dependency beans in a project.
-
-* Enable Lazy Loading for the collections that is not required in resultset otherwise use eager loading.
+* Enable Lazy Loading for the collections that is not required in ResultSet otherwise use eager loading.
 
 ## Validation
 We should use in-built validators from Apache Validator framework. If required we can add our custom validators that implements the interface from Apache Validator.
@@ -133,9 +126,9 @@ Master data which is not changing frequently, should be cached for longer durati
 For a given entity it should have single cache. Creating multiple cache of same entity for different purpose will defeat the use of cache.
 
 ## Performance
-* There should not be any inline/synchronous http call. For e.g. calling service to send an email in synchronous call.
+* There should not be any inline/synchronous HTTP call. For e.g. calling service to send an email in synchronous call.
 * Execution time of any API call should be between 200 - 500 milliseconds. If there is any exception then it needs to discussed and approved by technical architect.
-* Any DB finders/updaters in the loop impact the performance of the code and must be taken out of the loop. Bulk insertions or updations can help increase the performance. When applying the finders inside the loop, the query can be revisited to find all the objects in one DB call.
-* Avoid excessive object creation. Objects creation which would be same for all the iterations should be created outside the loop at the most once and that object should be re-used inside the loop e.g. Strings, StringBuffers, StringBuilders, Date. Objects that are created to persist them in the DB should be taken out of the loop such that the objects are created in bulk/batch. Even String concatenations inside the loop affect the performance. Attention must be given to minimize the concatenation of strings and use StringBuilder instead.
+* Any DB finds/updates in the loop impact the performance of the code and must be taken out of the loop. Bulk insert or update can help increase the performance. When applying the finders inside the loop, the query can be revisited to find all the objects in one DB call.
+* Avoid excessive object creation. Objects creation which would be same for all the iterations should be created outside the loop at the most once and that object should be re-used inside the loop e.g. String, StringBuffer, StringBuilder, Date. Objects that are created to persist them in the DB should be taken out of the loop such that the objects are created in bulk/batch. Even String concatenations inside the loop affect the performance. Attention must be given to minimize the concatenation of strings and use StringBuilder instead.
 
  
